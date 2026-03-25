@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #17191d;
+    --surface2: #1f2228;
+    --border: #2a2d35;
+    --accent: #e8ff47;
+    --accent2: #47c2ff;
+    --text: #f0f1f3;
+    --muted: #7a7f8e;
+    --correct: #3ddc84;
+    --wrong: #ff5c5c;
+    --radius: 14px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #setup-screen::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,255,71,0.07) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+  }
+
+  #setup-screen::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(71,194,255,0.07) 0%, transparent 70%);
+    bottom: -50px; right: -50px;
+    pointer-events: none;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 52px 48px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+
+  .setup-badge {
+    display: inline-block;
+    background: rgba(232,255,71,0.1);
+    border: 1px solid rgba(232,255,71,0.3);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .setup-title {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .setup-title span { color: var(--accent); }
+
+  .setup-subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .setup-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  .setup-label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .count-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .count-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    line-height: 1;
+  }
+
+  .count-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,255,71,0.08);
+  }
+
+  .count-display {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .mode-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 14px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+
+  .mode-btn .mode-icon { display: block; font-size: 22px; margin-bottom: 6px; }
+
+  .mode-btn.active {
+    background: rgba(232,255,71,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #0e0f11;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(232,255,71,0.3); }
+  .start-btn:hover::after { opacity: 0.08; }
+  .start-btn:active { transform: translateY(0); }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .quiz-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .quiz-logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .quiz-logo span { color: var(--accent); }
+
+  .quiz-meta {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .quiz-stat {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .quiz-stat strong {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .quiz-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    flex: 1;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* Sidebar */
+  .quiz-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+    position: sticky;
+    top: 65px;
+    height: calc(100vh - 65px);
+  }
+
+  .sidebar-heading {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .q-dot {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+
+  .q-dot:hover { border-color: var(--accent); color: var(--accent); }
+
+  .q-dot.answered {
+    background: rgba(61,220,132,0.12);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .q-dot.active {
+    background: rgba(232,255,71,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .legend-dot.answered { background: var(--correct); }
+  .legend-dot.unanswered { background: var(--surface2); border: 1px solid var(--border); }
+  .legend-dot.current { background: var(--accent); }
+
+  /* Main Content */
+  .quiz-main {
+    padding: 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    scroll-margin-top: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .q-card.active-question {
+    border-color: rgba(232,255,71,0.25);
+  }
+
+  .q-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+  }
+
+  .q-tag-num {
+    width: 24px; height: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .q-text {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+  }
+
+  .option-label:hover {
+    border-color: rgba(232,255,71,0.4);
+    background: rgba(232,255,71,0.05);
+  }
+
+  .option-label input[type="radio"] { display: none; }
+
+  .option-label.selected {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.08);
+  }
+
+  .option-marker {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+
+  .option-label.selected .option-marker {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e0f11;
+  }
+
+  .option-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Quiz Footer */
+  .quiz-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .footer-info {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .footer-info strong {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .submit-btn {
+    padding: 14px 36px;
+    background: var(--accent);
+    color: #0e0f11;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,255,71,0.3); }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .result-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .result-header h1 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .retake-btn {
+    padding: 10px 22px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .retake-btn:hover {
+    background: rgba(232,255,71,0.1);
+  }
+
+  .result-body {
+    padding: 48px 40px;
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .score-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px;
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeSlideUp 0.5s ease both;
+  }
+
+  .score-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(232,255,71,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .score-remark {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .remark-excellent { background: rgba(61,220,132,0.15); color: var(--correct); border: 1px solid rgba(61,220,132,0.3); }
+  .remark-good { background: rgba(71,194,255,0.15); color: var(--accent2); border: 1px solid rgba(71,194,255,0.3); }
+  .remark-poor { background: rgba(255,92,92,0.15); color: var(--wrong); border: 1px solid rgba(255,92,92,0.3); }
+
+  .score-big {
+    font-family: var(--font-display);
+    font-size: 80px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .score-big span { color: var(--accent); }
+
+  .score-label {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 36px;
+  }
+
+  .score-stats {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .stat-block {
+    flex: 1;
+    padding: 20px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+
+  .stat-block:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .stat-num.green { color: var(--correct); }
+  .stat-num.red { color: var(--wrong); }
+  .stat-num.yellow { color: var(--accent); }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+
+  /* Result Details */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 16px;
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  .result-q-card.correct-card { border-left: 3px solid var(--correct); }
+  .result-q-card.wrong-card { border-left: 3px solid var(--wrong); }
+  .result-q-card.skipped-card { border-left: 3px solid var(--muted); }
+
+  .r-q-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .r-q-text {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .r-badge {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    letter-spacing: 0.06em;
+  }
+
+  .r-badge.correct { background: rgba(61,220,132,0.15); color: var(--correct); }
+  .r-badge.wrong { background: rgba(255,92,92,0.15); color: var(--wrong); }
+  .r-badge.skipped { background: rgba(122,127,142,0.15); color: var(--muted); }
+
+  .r-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .r-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid transparent;
+  }
+
+  .r-opt.r-correct {
+    background: rgba(61,220,132,0.1);
+    border-color: rgba(61,220,132,0.3);
+    color: var(--correct);
+    font-weight: 500;
+  }
+
+  .r-opt.r-wrong {
+    background: rgba(255,92,92,0.1);
+    border-color: rgba(255,92,92,0.3);
+    color: var(--wrong);
+    font-weight: 500;
+  }
+
+  .r-opt-icon { font-size: 15px; flex-shrink: 0; }
+
+  /* Explanation Box */
+  .r-explanation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(255, 200, 60, 0.07);
+    border: 1px solid rgba(255, 200, 60, 0.25);
+    border-radius: 12px;
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  .r-explanation-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .r-explanation-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f5c842;
+    margin-bottom: 5px;
+  }
+
+  .r-explanation-text {
+    font-size: 13.5px;
+    color: #d4b96a;
+    line-height: 1.65;
+  }
+
+  /* Shared */
+  .hidden { display: none !important; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .quiz-body { grid-template-columns: 1fr; }
+    .quiz-sidebar { display: none; }
+    .quiz-main { padding: 20px; }
+    .quiz-footer { padding: 16px 20px; flex-wrap: wrap; }
+    .result-body { padding: 28px 20px; }
+    .score-big { font-size: 56px; }
+    .score-stats { flex-wrap: wrap; }
+    .stat-block { min-width: 33%; }
+    .setup-card { padding: 36px 24px; }
+    .mode-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-badge"> RITHA</div>
+    <h1 class="setup-title">Test Your<br><span>Knowledge</span></h1>
+    <p class="setup-subtitle">Choose your settings below and challenge yourself with a  99 customised quiz experience.</p>
+
+    <div class="setup-divider"></div>
+
+    <div class="setup-label">Number of Questions</div>
+    <div class="count-control">
+      <button class="count-btn" id="decrementBtn">−</button>
+      <div class="count-display" id="countDisplay">5</div>
+      <button class="count-btn" id="incrementBtn">+</button>
+    </div>
+
+    <div class="setup-label">Question Order</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="random">
+        <span class="mode-icon">🔀</span>
+        Random
+      </button>
+      <button class="mode-btn" data-mode="sequential">
+        <span class="mode-icon">📋</span>
+        In Order
+      </button>
+    </div>
+
+    <button class="start-btn" id="startBtn">Start Quiz →</button>
+  </div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="quiz-screen">
+  <header class="quiz-header">
+    <div class="quiz-logo">RITHA <span> MSANGI</span></div>
+    <div class="quiz-meta">
+      <div class="quiz-stat">
+        <span>Answered</span>
+        <strong id="answeredCount">0</strong>
+      </div>
+      <div class="quiz-stat">
+        <span>/</span>
+        <strong id="totalCount">0</strong>
+      </div>
+    </div>
+  </header>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+
+  <div class="quiz-body">
+    <aside class="quiz-sidebar">
+      <div class="sidebar-heading">Question Navigator</div>
+      <div class="q-grid" id="sidebarGrid"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot current"></div> Current</div>
+        <div class="legend-item"><div class="legend-dot answered"></div> Answered</div>
+        <div class="legend-item"><div class="legend-dot unanswered"></div> Unanswered</div>
+      </div>
+    </aside>
+
+    <main class="quiz-main" id="quizMain"></main>
+  </div>
+
+  <footer class="quiz-footer">
+    <div class="footer-info">
+      <strong id="remainingCount">0</strong> questions remaining
+    </div>
+    <button class="submit-btn" id="submitBtn">Submit Quiz</button>
+  </footer>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="result-screen">
+  <header class="result-header">
+    <h1>Quiz Results</h1>
+    <button class="retake-btn" id="retakeBtn">↩ Retake Quiz</button>
+  </header>
+
+  <div class="result-body">
+    <div class="score-hero">
+      <div class="score-remark" id="remarkBadge"></div>
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-label" id="scoreLabel"></div>
+      <div class="score-stats">
+        <div class="stat-block">
+          <div class="stat-num green" id="statCorrect">0</div>
+          <div class="stat-lbl">Correct</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num red" id="statWrong">0</div>
+          <div class="stat-lbl">Wrong</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num" id="statSkipped">0</div>
+          <div class="stat-lbl">Skipped</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num yellow" id="statPercent">0%</div>
+          <div class="stat-lbl">Score</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Answer Breakdown</div>
+    <div id="detailedResults"></div>
+  </div>
+</div>
+
+<script>
+/* ===============================
+   QUESTION BANK (EDIT HERE)
+   =============================== */
+
+const ALL_QUESTIONS = [
+  {
+    text: "Scenario: In a public secondary school, a teacher notices students frequently write 'He don't like English' in exams. What is the most appropriate classroom intervention?",
+    options: [
+      "Ignore the error since it is common",
+      "Correct the sentence and explain subject-verb agreement with examples",
+      "Deduct marks without explanation",
+      "Tell students to memorize correct forms"
+    ],
+    correctIndex: 1,
+    explanation: "Explaining subject-verb agreement with examples builds understanding; others do not effectively address the root problem."
+  },
+  {
+    text: "Scenario: During a comprehension lesson, students fail to answer inference questions correctly. What should the teacher do?",
+    options: [
+      "Give easier questions only",
+      "Teach students how to identify clues and read between the lines",
+      "Provide answers directly",
+      "Skip comprehension lessons"
+    ],
+    correctIndex: 1,
+    explanation: "Inference requires critical reading skills; guiding students to identify clues improves comprehension."
+  },
+  {
+    text: "Scenario: A teacher assigns group work in a class of 80 students. What is the main benefit of this method?",
+    options: [
+      "Reduces teacher workload only",
+      "Improves student collaboration and participation",
+      "Eliminates need for teaching",
+      "Ensures silence in class"
+    ],
+    correctIndex: 1,
+    explanation: "Group work promotes interaction and engagement, especially in large classes."
+  },
+  {
+    text: "Scenario: A student writes a report using informal language. What should the teacher emphasize?",
+    options: [
+      "Ignore language style",
+      "Focus only on spelling",
+      "Teach formal writing conventions",
+      "Discourage report writing"
+    ],
+    correctIndex: 2,
+    explanation: "Reports require formal language; teaching conventions ensures proper communication."
+  },
+  {
+    text: "Scenario: A teacher discovers that exam papers were leaked before the test. What is the most ethical action?",
+    options: [
+      "Proceed with the exam",
+      "Ignore the issue",
+      "Report the incident and recommend a new exam",
+      "Warn only a few students"
+    ],
+    correctIndex: 2,
+    explanation: "Reporting and resetting the exam ensures fairness and integrity."
+  },
+  {
+    text: "Scenario: During marking, a teacher realizes they gave extra marks to some students by mistake. What should be done?",
+    options: [
+      "Ignore to avoid complaints",
+      "Adjust marks secretly",
+      "Correct all marks transparently",
+      "Reduce marks for other students"
+    ],
+    correctIndex: 2,
+    explanation: "Transparency and fairness require correcting all marks properly."
+  },
+  {
+    text: "Scenario: A teacher is teaching tenses and wants students to understand real-life usage. What is the best method?",
+    options: [
+      "Memorization of rules only",
+      "Using examples from daily activities",
+      "Giving tests immediately",
+      "Skipping difficult tenses"
+    ],
+    correctIndex: 1,
+    explanation: "Real-life examples help students apply grammar meaningfully."
+  },
+  {
+    text: "Scenario: A parent asks for another student's academic performance. What should the teacher do?",
+    options: [
+      "Provide full details",
+      "Refuse politely due to confidentiality",
+      "Share partial information",
+      "Ask students to share among themselves"
+    ],
+    correctIndex: 1,
+    explanation: "Student information must remain confidential."
+  },
+  {
+    text: "Scenario: Students are not participating in speaking activities. What should the teacher do?",
+    options: [
+      "Force students to speak individually",
+      "Use pair or group discussions",
+      "Stop speaking activities",
+      "Focus only on writing"
+    ],
+    correctIndex: 1,
+    explanation: "Group discussions create a supportive environment for participation."
+  },
+  {
+    text: "Scenario: A teacher consistently favors high-performing students during class interaction. This behavior is:",
+    options: [
+      "Efficient teaching",
+      "Professional practice",
+      "Bias and unfairness",
+      "Encouragement strategy"
+    ],
+    correctIndex: 2,
+    explanation: "Favoritism creates inequality and is unethical."
+  },
+  {
+    text: "Scenario: A student writes 'She has went to the market.' What is the correct form?",
+    options: [
+      "She has go to the market",
+      "She has gone to the market",
+      "She went to the market",
+      "She going to the market"
+    ],
+    correctIndex: 1,
+    explanation: "Present perfect requires 'gone' as the past participle."
+  },
+  {
+    text: "Scenario: A teacher wants to quickly assess understanding during a lesson. What is most appropriate?",
+    options: [
+      "End lesson early",
+      "Use oral questions and short exercises",
+      "Give final exams only",
+      "Skip assessment"
+    ],
+    correctIndex: 1,
+    explanation: "Formative assessment helps monitor learning in real time."
+  },
+  {
+    text: "Scenario: During a lesson, students struggle with new vocabulary. What should the teacher do?",
+    options: [
+      "Ignore difficult words",
+      "Provide meanings in context and examples",
+      "Tell students to use dictionaries only",
+      "Remove the topic"
+    ],
+    correctIndex: 1,
+    explanation: "Contextual teaching improves vocabulary retention."
+  },
+  {
+    text: "Scenario: A teacher uses outdated syllabus content despite curriculum changes. This indicates:",
+    options: [
+      "Experience",
+      "Professional negligence",
+      "Creativity",
+      "Flexibility"
+    ],
+    correctIndex: 1,
+    explanation: "Failure to follow updated curriculum shows lack of professionalism."
+  },
+  {
+    text: "Scenario: A student copies another student's essay during an exam. What is the best response?",
+    options: [
+      "Ignore the behavior",
+      "Penalize both students according to rules",
+      "Warn only one student",
+      "Allow copying"
+    ],
+    correctIndex: 1,
+    explanation: "Academic dishonesty must be addressed fairly."
+  },
+  {
+    text: "Scenario: A teacher wants to improve students’ essay writing skills. What is the best approach?",
+    options: [
+      "Give topics without guidance",
+      "Teach structure, provide examples, and give feedback",
+      "Focus only on grammar",
+      "Avoid essay writing"
+    ],
+    correctIndex: 1,
+    explanation: "Guidance and feedback improve writing skills effectively."
+  },
+  {
+    text: "Scenario: Students confuse 'much' and 'many'. What is the best teaching strategy?",
+    options: [
+      "Memorization only",
+      "Explain usage with countable and uncountable nouns",
+      "Ignore the error",
+      "Test immediately"
+    ],
+    correctIndex: 1,
+    explanation: "Understanding noun types clarifies correct usage."
+  },
+  {
+    text: "Scenario: A teacher is offered a gift to influence a student's grade. What should they do?",
+    options: [
+      "Accept the gift",
+      "Refuse and maintain integrity",
+      "Increase marks slightly",
+      "Ignore the situation"
+    ],
+    correctIndex: 1,
+    explanation: "Accepting gifts for grades is unethical."
+  },
+  {
+    text: "Scenario: During a lesson observation, the inspector asks about lesson objectives. What should the teacher demonstrate?",
+    options: [
+      "Unclear objectives",
+      "Alignment with curriculum and outcomes",
+      "Random teaching activities",
+      "Focus only on textbook"
+    ],
+    correctIndex: 1,
+    explanation: "Clear objectives aligned with curriculum show effective planning."
+  },
+  {
+    text: "Scenario: A teacher notices students are passive during lessons. What is the best solution?",
+    options: [
+      "Continue lecturing",
+      "Use interactive methods like questions and discussions",
+      "Reduce lesson time",
+      "Give more homework"
+    ],
+    correctIndex: 1,
+    explanation: "Interactive methods increase engagement and participation."
+  },
+  {
+    text: "Scenario: Ms. Juma is teaching Form 2 students about conditional sentences. She writes on the board: 'If I would have known about the meeting, I would have attended.' A student asks if the sentence is correct. What should Ms. Juma's response be?",
+    options: [
+      "The sentence is correct as written",
+      "The sentence should be: 'If I had known about the meeting, I would have attended.'",
+      "The sentence should be: 'If I knew about the meeting, I would attend.'",
+      "The sentence should be: 'If I will know about the meeting, I would have attended.'"
+    ],
+    correctIndex: 1,
+    explanation: "This is a third conditional sentence expressing an unreal past condition. The correct structure is 'If + past perfect, would have + past participle.' Option A uses 'would have' in the if-clause, which is incorrect. Options C and D use wrong tense combinations for third conditional."
+  },
+  {
+    text: "Scenario: Mr. Kamara receives a phone call from a journalist asking about a Form 4 student's disciplinary record for a news story about youth behavior in schools. The student's parent has not given permission for this information to be shared. What should Mr. Kamara do?",
+    options: [
+      "Provide the information since journalists have a right to report on public interest matters",
+      "Politely decline to share any student information without proper authorization and refer the journalist to the school administration",
+      "Share only positive information about the student to protect the school's reputation",
+      "Ask the journalist to put the request in writing, then share the information"
+    ],
+    correctIndex: 1,
+    explanation: "Teachers have a professional and legal obligation to maintain student confidentiality. Sharing disciplinary records without proper authorization violates this duty and could breach data protection regulations. The correct approach is to decline and refer the matter to school administration, who can determine the appropriate legal response."
+  },
+  {
+    text: "Scenario: During a comprehension exercise, students read: 'The Ministry's new policy, implemented last year, has significantly improved student performance across all regions.' A student asks what 'implemented' means in this context. Which explanation is most accurate?",
+    options: [
+      "Announced or declared publicly",
+      "Put into effect or executed",
+      "Discussed or debated thoroughly",
+      "Written or documented officially"
+    ],
+    correctIndex: 1,
+    explanation: "'Implemented' means to put a plan, policy, or system into effect or action. While policies may be announced (A), discussed (C), or documented (D), 'implemented' specifically refers to the execution and putting into practice of the policy, which is why student performance has changed."
+  },
+  {
+    text: "Scenario: Ms. Nyoni is marking Form 3 composition essays. She notices that her niece, who is in the class, has submitted work that is slightly below average. However, she knows her niece has been helping care for a sick parent. What is the most professionally appropriate action?",
+    options: [
+      "Give her niece a higher grade than deserved out of compassion for the family situation",
+      "Grade the essay objectively according to the marking scheme, but offer additional support or extension if school policy allows",
+      "Ignore the essay and mark it as absent to avoid any appearance of bias",
+      "Ask another teacher to mark her niece's essay to avoid any involvement"
+    ],
+    correctIndex: 1,
+    explanation: "Professional integrity requires fair and objective assessment of all students. The essay should be graded according to the established marking scheme without favoritism. However, if the student is facing legitimate challenges, the teacher can offer appropriate support through official channels while maintaining assessment standards. Option A shows favoritism, C is dishonest, and D is unnecessary if the teacher can maintain objectivity."
+  },
+  {
+    text: "Scenario: Mr. Mpande is teaching subject-verb agreement. He wants to explain why the sentence 'The committee have made their decision' might be acceptable in some contexts. What is the best explanation?",
+    options: [
+      "It is always incorrect because 'committee' is singular and requires 'has'",
+      "In British English, collective nouns can take plural verbs when emphasizing individual members, while American English typically uses singular verbs",
+      "It is correct only when there are more than ten people on the committee",
+      "The verb form depends on whether the committee meets regularly or occasionally"
+    ],
+    correctIndex: 1,
+    explanation: "This addresses the difference between British and American English in treating collective nouns. British English often treats collective nouns as plural when emphasizing the individuals within the group, while American English typically treats them as singular. Understanding this variation is important for teaching in diverse contexts."
+  },
+  {
+    text: "Scenario: During a Form 1 reading comprehension lesson, a student asks why the passage states 'The government's initiative aims to reduce poverty' rather than 'The government's initiative aims at reducing poverty.' Which response best explains the grammatical acceptability?",
+    options: [
+      "Only 'aims to reduce' is correct; 'aims at reducing' is always wrong",
+      "Both are grammatically correct; 'aim to + infinitive' and 'aim at + gerund' are acceptable alternatives",
+      "Only 'aims at reducing' is correct in formal writing",
+      "'Aims to' is American English while 'aims at' is British English"
+    ],
+    correctIndex: 1,
+    explanation: "Both structures are grammatically acceptable in English. 'Aim to + infinitive' and 'aim at + gerund' are both correct constructions, though 'aim to' is slightly more common in modern usage. This demonstrates understanding of verb pattern variations."
+  },
+  {
+    text: "Scenario: Ms. Hassan discovers that a photocopy shop near school is selling copies of her personally-developed teaching materials and lesson notes to students for profit. She had shared these materials freely with colleagues. What is the most appropriate professional response?",
+    options: [
+      "Ignore it since she shared the materials freely anyway",
+      "Report the matter to school administration and consider involving relevant authorities, as this is unauthorized commercial use of educational materials",
+      "Confront the shop owner publicly to shame them into stopping",
+      "Start charging students directly for the materials herself"
+    ],
+    correctIndex: 1,
+    explanation: "Unauthorized commercial exploitation of educational materials is unethical and may be illegal. The professional approach is to report the matter through proper channels. Sharing with colleagues for educational purposes doesn't grant commercial rights to third parties. Options C and D are unprofessional responses."
+  },
+  {
+    text: "Scenario: A Form 3 student writes in an essay: 'The principle of the school announced that students must wear uniforms.' What error should the teacher identify and how should it be corrected?",
+    options: [
+      "Subject-verb agreement error; should be 'principals announce'",
+      "Wrong word choice; 'principle' should be 'principal' (the school head)",
+      "Tense error; should be 'will announce' for future meaning",
+      "Article error; should be 'a principle' not 'the principle'"
+    ],
+    correctIndex: 1,
+    explanation: "'Principle' (a fundamental truth or rule) and 'principal' (the head of a school) are homophones commonly confused. In this context, referring to the school head, 'principal' is correct. This is a vocabulary/spelling issue, not grammar."
+  },
+  {
+    text: "Scenario: Mr. Likali is preparing a formal report on student performance for the District Education Officer. Which opening would be most appropriate for this official document?",
+    options: [
+      "Hi there! I'm writing to tell you about how our students did this term.",
+      "This report provides an analysis of student academic performance for the second term of the 2024/2025 academic year.",
+      "You asked me to write about student performance, so here it is.",
+      "Dear Sir/Madam, I hope you are well. I am writing this letter about students."
+    ],
+    correctIndex: 1,
+    explanation: "Formal reports to education officials require professional, objective language with clear purpose statements. Option B uses appropriate formal register, specific detail, and professional tone. Options A and C are too casual, while D uses letter format rather than report format."
+  },
+  {
+    text: "Scenario: During a lesson on writing formal letters, a student asks about the difference between 'Yours faithfully' and 'Yours sincerely.' What is the correct explanation?",
+    options: [
+      "There is no difference; they can be used interchangeably in all formal letters",
+      "'Yours sincerely' is used when you know the recipient's name (Dear Mr. Smith), while 'Yours faithfully' is used for unknown recipients (Dear Sir/Madam)",
+      "'Yours faithfully' is more respectful and should always be used in letters to government officials",
+      "'Yours sincerely' is American English, 'Yours faithfully' is British English"
+    ],
+    correctIndex: 1,
+    explanation: "In formal British English letter conventions, 'Yours sincerely' follows personalized salutations (Dear Mr./Ms. Name) while 'Yours faithfully' follows impersonal ones (Dear Sir/Madam). This is an important convention for formal correspondence that students need to learn."
+  },
+  {
+    text: "Scenario: Ms. Koroma notices that her Form 4 class performs significantly better on assessments when she allows group discussions before individual work. However, the national curriculum assessment guidelines emphasize individual testing. What is the best pedagogical approach?",
+    options: [
+      "Abandon group discussions entirely to align with assessment format",
+      "Continue using group discussions as a teaching method to build understanding, while also providing practice with individual assessments to prepare students",
+      "Allow group work during all assessments since it produces better results",
+      "Only use individual work methods since that's how students will be assessed nationally"
+    ],
+    correctIndex: 1,
+    explanation: "Effective teaching uses varied methodologies including collaborative learning to deepen understanding, while also preparing students for assessment formats they'll face. Group discussions build critical thinking and communication skills, but students also need practice with individual assessments. Balancing pedagogical best practices with assessment preparation is key."
+  },
+  {
+    text: "Scenario: A Form 2 student writes: 'Neither the teachers nor the student were aware of the policy change.' Is this sentence grammatically correct?",
+    options: [
+      "Correct as written",
+      "Incorrect; should be 'Neither the teachers nor the student was aware' (verb agrees with nearest subject)",
+      "Incorrect; should be 'Neither the teachers or the student were aware'",
+      "Incorrect; should be 'Neither the teacher nor the students were aware'"
+    ],
+    correctIndex: 1,
+    explanation: "With 'neither...nor' constructions, the verb agrees with the subject closest to it. Since 'student' (singular) is nearest to the verb, it should be 'was' not 'were'. This is an important rule for correlative conjunctions."
+  },
+  {
+    text: "Scenario: Mr. Bendera receives expensive gifts from a parent whose child is struggling in English and facing possible failure. The parent says the gifts are 'just appreciation for your hard work.' What should Mr. Bendera do?",
+    options: [
+      "Accept the gifts since they are presented as appreciation, and continue grading fairly",
+      "Politely decline the gifts and explain that teachers cannot accept valuable gifts from parents of current students to maintain professional boundaries",
+      "Accept the gifts but give the student a failing grade anyway to prove his integrity",
+      "Accept the gifts and donate them to the school to avoid personal benefit"
+    ],
+    correctIndex: 1,
+    explanation: "Accepting valuable gifts from parents creates a conflict of interest and the appearance of potential bias, especially when the student's academic standing is at stake. Professional ethics require declining such gifts and maintaining clear boundaries. Even if the teacher intends to remain fair, accepting gifts compromises professional integrity and public trust."
+  },
+  {
+    text: "Scenario: During a comprehension passage about environmental conservation, students encounter: 'If deforestation continues unabated, the consequences will be catastrophic.' A student asks what 'unabated' means. What is the best teaching approach?",
+    options: [
+      "Simply tell the student it means 'without stopping'",
+      "Ask students to use context clues first, then confirm that 'unabated' means 'without reduction in intensity or strength'",
+      "Tell the student to look it up in a dictionary and move on",
+      "Skip the word since it's not essential to understanding the passage"
+    ],
+    correctIndex: 1,
+    explanation: "Effective vocabulary instruction involves teaching students to use context clues (the serious consequence suggests something ongoing and severe) while also providing precise definitions. This develops independent learning skills. Simply providing answers (A) or dismissing the question (C, D) misses teaching opportunities."
+  },
+  {
+    text: "Scenario: Ms. Tembo is teaching paragraph structure. A student writes a paragraph where the topic sentence appears at the end rather than the beginning. What feedback should she provide?",
+    options: [
+      "Mark it wrong because topic sentences must always be first",
+      "Explain that while topic sentences typically open paragraphs, concluding with the main idea can be effective for emphasis or persuasive writing, but the student should understand the standard structure",
+      "Ignore the structure and only mark grammar errors",
+      "Rewrite the paragraph for the student in the correct format"
+    ],
+    correctIndex: 1,
+    explanation: "While standard paragraph structure places topic sentences first, effective writing sometimes varies this for rhetorical effect. Good teaching acknowledges both convention and purposeful variation, helping students understand when and why to use different structures. Simply marking it wrong (A) or ignoring it (C) misses teaching opportunities."
+  },
+  {
+    text: "Scenario: In a passage about Tanzania's education system, students read: 'The policy has been implemented for five years and has shown measurable results.' What verb tense is 'has been implemented' and why is it used here?",
+    options: [
+      "Simple past tense, showing a completed action",
+      "Present perfect passive, showing an action completed in the past with continuing relevance to the present",
+      "Past continuous passive, showing an ongoing past action",
+      "Future perfect tense, showing an action to be completed"
+    ],
+    correctIndex: 1,
+    explanation: "'Has been implemented' is present perfect passive. It indicates the implementation occurred in the past but is still relevant (the policy is still in effect and showing results). Understanding passive voice and perfect aspects is crucial for comprehending formal texts."
+  },
+  {
+    text: "Scenario: Mr. Akili discovers that a fellow teacher has been consistently arriving late to lessons and leaving students unsupervised. Some students have complained to Mr. Akili. What is the most professionally appropriate action?",
+    options: [
+      "Ignore it since it's not his responsibility to monitor other teachers",
+      "Speak privately with the colleague first to understand the situation, and if it continues, report it to the head teacher through proper channels",
+      "Immediately report the teacher to the District Education Officer",
+      "Cover the classes himself to protect the students but don't report it"
+    ],
+    correctIndex: 1,
+    explanation: "Professional ethics require addressing situations that harm student learning, but through appropriate channels. The collegial approach is to address the issue privately first, allowing the colleague to explain or correct the behavior. If it persists, reporting to immediate supervisors (head teacher) follows proper protocol. Ignoring it harms students; bypassing school leadership or taking on extra work indefinitely are not sustainable solutions."
+  },
+  {
+    text: "Scenario: A Form 3 student's essay contains: 'The amount of students attending school have increased significantly.' What error should be corrected?",
+    options: [
+      "No error exists in this sentence",
+      "Should be 'The number of students attending school has increased' (number for countable nouns, subject-verb agreement)",
+      "Should be 'The amount of student' to maintain singular agreement",
+      "Should be 'have been increased' for correct passive voice"
+    ],
+    correctIndex: 1,
+    explanation: "This sentence has two errors: 'amount' should be 'number' (amount is for uncountable nouns, number is for countable nouns like students), and the verb should be 'has' not 'have' to agree with the singular subject 'number.' This tests understanding of countable/uncountable distinctions and subject-verb agreement."
+  },
+  {
+    text: "Scenario: Ms. Bakari is teaching essay writing. A student asks whether to write 'The government is working to improve education' or 'The government are working to improve education.' What is the most accurate guidance?",
+    options: [
+      "Only 'is' is correct; 'government' is always singular",
+      "In British English, 'are' is acceptable when emphasizing the collection of individuals; in American English, 'is' is standard. For Tanzanian examinations, follow the prescribed style guide",
+      "Only 'are' is correct because governments consist of many people",
+      "Either is acceptable in all contexts without distinction"
+    ],
+    correctIndex: 1,
+    explanation: "This addresses collective noun agreement variations between British and American English, which is relevant in East African contexts where both influences exist. The practical advice to check examination requirements shows professional awareness of assessment context while teaching grammatical concepts."
+  },
+  {
+    text: "Scenario: During marking, Mr. Kiswaga notices that a student's essay contains several paragraphs with identical wording to a published article he recognizes. The student hasn't cited any sources. What should he do?",
+    options: [
+      "Give a zero for the essay and report the student for plagiarism immediately",
+      "Speak with the student privately to discuss academic integrity, explain why plagiarism is unacceptable, provide guidance on proper citation, and determine appropriate consequences according to school policy",
+      "Ignore it since students often copy without understanding it's wrong",
+      "Grade only the original parts and deduct marks for the copied sections"
+    ],
+    correctIndex: 1,
+    explanation: "Educational responses to plagiarism should include teaching moments about academic integrity, especially if students may not have been properly taught about citations and intellectual honesty. The approach should be firm but educational, following school policy while helping the student understand why plagiarism is wrong. Harsh punishment without education (A) or ignoring it (C) misses the teaching opportunity."
+  },
+  {
+    text: "Scenario: A reading comprehension passage states: 'Although the school's infrastructure was inadequate, the teachers' dedication ensured quality education prevailed.' A student asks about the word 'prevailed.' What does it mean in this context?",
+    options: [
+      "Failed or decreased over time",
+      "Proved superior or triumphed despite challenges",
+      "Required additional support from outside",
+      "Became equal to other schools"
+    ],
+    correctIndex: 1,
+    explanation: "'Prevailed' in this context means succeeded or triumphed despite obstacles. The contrast set up by 'although' indicates that quality education won out despite infrastructure problems. Understanding how contrast words signal meaning relationships is key to comprehension."
+  },
+  {
+    text: "Scenario: Ms. Chuma is preparing students for a formal debate on education policy. A student asks about the difference between 'fewer' and 'less' when referring to students. Which explanation is correct?",
+    options: [
+      "'Fewer' and 'less' mean the same thing and can be used interchangeably",
+      "'Fewer' is used with countable nouns (fewer students), while 'less' is used with uncountable nouns (less water)",
+      "'Less' is more formal and should always be used in formal debates",
+      "'Fewer' is British English, 'less' is American English"
+    ],
+    correctIndex: 1,
+    explanation: "The fewer/less distinction is based on countability. 'Fewer' modifies countable plural nouns (fewer students, fewer books), while 'less' modifies uncountable nouns (less time, less money). This is an important distinction for formal writing and speaking."
+  },
+  {
+    text: "Scenario: Mr. Rashid learns that final examination papers have been accidentally left unsecured in the staffroom overnight. He is the first to discover them in the morning, and no one else knows. What should he do?",
+    options: [
+      "Secure them himself and say nothing to avoid creating panic",
+      "Immediately report the security breach to the head teacher and ensure papers are secured, even though it might delay the examination",
+      "Check if the papers appear tampered with, and only report if they do",
+      "Move the papers to a secure location and mention it casually to colleagues later"
+    ],
+    correctIndex: 1,
+    explanation: "Examination security is paramount in maintaining educational integrity. Any breach must be reported immediately to proper authorities regardless of consequences. The examination may need to be postponed or papers replaced to ensure fairness. Covering up the incident or handling it informally compromises the integrity of the entire assessment system and could disadvantage students."
+  },
+  {
+    text: "Scenario: In a lesson on formal writing, a student writes: 'Please be informed that I will not be able to attend due to I am sick.' What is the primary error?",
+    options: [
+      "Should use 'because' instead of 'due to' before a clause",
+      "Should be 'due to sickness' or 'because I am sick' (due to requires a noun phrase, not a clause)",
+      "'Will not be able' is too informal; should use 'cannot'",
+      "Should begin with 'I regret to inform you' instead"
+    ],
+    correctIndex: 1,
+    explanation: "'Due to' must be followed by a noun or noun phrase (due to illness/sickness), not a clause with a subject and verb. 'Because' or 'as' should introduce clauses (because I am sick). This is a common error in formal writing that teachers must help students correct."
+  },
+  {
+    text: "Scenario: Ms. Kibwe teaches a mixed-ability Form 1 class with 60 students. Some students struggle with basic comprehension while others are advanced. What is the most effective teaching strategy?",
+    options: [
+      "Teach to the middle level and let struggling students catch up on their own",
+      "Use differentiated instruction: provide core content for all, with additional support materials for struggling students and extension activities for advanced students",
+      "Separate the class permanently into ability groups and teach different content",
+      "Focus only on struggling students since advanced students will succeed anyway"
+    ],
+    correctIndex: 1,
+    explanation: "Differentiated instruction addresses diverse learning needs while maintaining inclusive classroom environment. It provides core learning for all students while offering targeted support and challenges where needed. This approach is most effective in large, mixed-ability classes common in public schools. Other options either neglect certain students or create permanent divisions."
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+];
+
+
+
+/* ===============================
+   SETUP STATE
+   =============================== */
+
+/* ===============================
+   SETUP STATE
+   =============================== */
+
+let selectedCount = 5;
+let selectedMode = 'random';
+let activeQuestions = [];
+let answers = {};
+let submitted = false;
+
+const maxQ = ALL_QUESTIONS.length;
+
+/* ===============================
+   SHUFFLE FUNCTIONS
+   =============================== */
+
+// Fisher-Yates shuffle for arrays
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Shuffle options for each question and update correctIndex
+function shuffleOptionsForQuestions(questions) {
+  questions.forEach(q => {
+    const correctAnswer = q.options[q.correctIndex];
+    shuffleArray(q.options);
+    q.correctIndex = q.options.indexOf(correctAnswer);
+  });
+}
+
+/* ===== Setup Controls ===== */
+const countDisplay = document.getElementById('countDisplay');
+const decrementBtn = document.getElementById('decrementBtn');
+const incrementBtn = document.getElementById('incrementBtn');
+const startBtn     = document.getElementById('startBtn');
+const modeButtons  = document.querySelectorAll('.mode-btn');
+
+function clampCount(n) {
+  return Math.max(1, Math.min(maxQ, n));
+}
+
+decrementBtn.onclick = () => {
+  selectedCount = clampCount(selectedCount - 1);
+  countDisplay.textContent = selectedCount;
+};
+
+incrementBtn.onclick = () => {
+  selectedCount = clampCount(selectedCount + 1);
+  countDisplay.textContent = selectedCount;
+};
+
+modeButtons.forEach(btn => {
+  btn.onclick = () => {
+    modeButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedMode = btn.dataset.mode;
+  };
+});
+
+startBtn.onclick = () => {
+  let pool = [...ALL_QUESTIONS];
+
+  if (selectedMode === 'random') {
+    shuffleArray(pool); // Shuffle questions
+  }
+
+  activeQuestions = pool.slice(0, selectedCount);
+
+  shuffleOptionsForQuestions(activeQuestions); // Shuffle options for each question
+
+  answers = {};
+  submitted = false;
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'flex';
+
+  renderQuiz();
+};
+
+/* ===============================
+   QUIZ RENDERING
+   =============================== */
+
+function renderQuiz() {
+  document.getElementById('totalCount').textContent = activeQuestions.length;
+  updateProgress();
+  renderSidebar();
+  renderQuestions();
+}
+
+function renderSidebar() {
+  const grid = document.getElementById('sidebarGrid');
+  grid.innerHTML = '';
+  activeQuestions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.textContent = i + 1;
+    dot.onclick = () => {
+      document.getElementById('qcard-' + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+    };
+    dot.id = 'qdot-' + i;
+    grid.appendChild(dot);
+  });
+}
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function renderQuestions() {
+  const main = document.getElementById('quizMain');
+  main.innerHTML = '';
+
+  activeQuestions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qcard-' + qi;
+
+    let optionsHTML = '';
+    q.options.forEach((opt, oi) => {
+      optionsHTML += `
+        <label class="option-label" id="opt-${qi}-${oi}">
+          <input type="radio" name="q${qi}" value="${oi}">
+          <div class="option-marker">${LETTERS[oi]}</div>
+          <span class="option-text">${opt}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-tag">
+        <div class="q-tag-num">${qi + 1}</div>
+        Question ${qi + 1} of ${activeQuestions.length}
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="options-list">${optionsHTML}</div>
+    `;
+
+    main.appendChild(card);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id.replace('qcard-', '');
+        document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('active'));
+        const dot = document.getElementById('qdot-' + id);
+        if (dot) dot.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.q-card').forEach(c => observer.observe(c));
+
+  main.addEventListener('change', (e) => {
+    if (submitted) return;
+    if (!e.target.matches('input[type="radio"]')) return;
+
+    const qi = parseInt(e.target.name.replace('q', ''));
+    const val = parseInt(e.target.value);
+    answers[qi] = val;
+
+    document.querySelectorAll(`[id^="opt-${qi}-"]`).forEach(lbl => lbl.classList.remove('selected'));
+    document.getElementById(`opt-${qi}-${val}`).classList.add('selected');
+
+    updateProgress();
+    updateSidebar();
+  });
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const total = activeQuestions.length;
+  const pct = total > 0 ? (answered / total) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('remainingCount').textContent = total - answered;
+}
+
+function updateSidebar() {
+  activeQuestions.forEach((_, i) => {
+    const dot = document.getElementById('qdot-' + i);
+    if (!dot) return;
+    if (answers[i] !== undefined) dot.classList.add('answered');
+    else dot.classList.remove('answered');
+  });
+}
+
+/* ===============================
+   SUBMISSION
+   =============================== */
+
+document.getElementById('submitBtn').onclick = () => {
+  if (submitted) return;
+
+  const unanswered = activeQuestions.length - Object.keys(answers).length;
+  if (unanswered > 0) {
+    const go = confirm(`You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Submit anyway?`);
+    if (!go) return;
+  }
+
+  submitted = true;
+  showResults();
+};
+
+/* ===============================
+   RESULTS
+   =============================== */
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'flex';
+
+  let correct = 0, wrong = 0, skipped = 0;
+
+  activeQuestions.forEach((q, i) => {
+    if (answers[i] === undefined) skipped++;
+    else if (answers[i] === q.correctIndex) correct++;
+    else wrong++;
+  });
+
+  const total = activeQuestions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('scoreBig').innerHTML = `${correct}<span>/${total}</span>`;
+  document.getElementById('scoreLabel').textContent = `You scored ${pct}% on this quiz`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkipped').textContent = skipped;
+  document.getElementById('statPercent').textContent = pct + '%';
+
+  const badge = document.getElementById('remarkBadge');
+  if (pct >= 80) {
+    badge.textContent = '🏆 Excellent';
+    badge.className = 'score-remark remark-excellent';
+  } else if (pct >= 50) {
+    badge.textContent = '👍 Good Effort';
+    badge.className = 'score-remark remark-good';
+  } else {
+    badge.textContent = '📚 Needs Improvement';
+    badge.className = 'score-remark remark-poor';
+  }
+
+  const container = document.getElementById('detailedResults');
+  container.innerHTML = '';
+
+  activeQuestions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.correctIndex;
+    const isSkipped = userAns === undefined;
+
+    const card = document.createElement('div');
+    card.className = `result-q-card ${isSkipped ? 'skipped-card' : isCorrect ? 'correct-card' : 'wrong-card'}`;
+    card.style.animationDelay = (i * 0.06) + 's';
+
+    const badgeText = isSkipped ? 'Skipped' : isCorrect ? 'Correct' : 'Wrong';
+    const badgeCls  = isSkipped ? 'skipped' : isCorrect ? 'correct' : 'wrong';
+
+    let optsHTML = '';
+    q.options.forEach((opt, oi) => {
+      let cls = '', icon = '';
+      if (oi === q.correctIndex) { cls = 'r-correct'; icon = '✓'; }
+      else if (oi === userAns && !isCorrect) { cls = 'r-wrong'; icon = '✗'; }
+      else { icon = LETTERS[oi]; }
+
+      optsHTML += `
+        <div class="r-opt ${cls}">
+          <span class="r-opt-icon">${icon}</span>
+          ${opt}
+        </div>
+      `;
+    });
+
+    const showExplanation = !isCorrect && q.explanation;
+    const explanationHTML = showExplanation ? `
+      <div class="r-explanation">
+        <div class="r-explanation-icon">💡</div>
+        <div class="r-explanation-body">
+          <div class="r-explanation-label">Explanation</div>
+          <div class="r-explanation-text">${q.explanation}</div>
+        </div>
+      </div>
+    ` : '';
+
+    card.innerHTML = `
+      <div class="r-q-header">
+        <div class="r-q-text">${i + 1}. ${q.text}</div>
+        <div class="r-badge ${badgeCls}">${badgeText}</div>
+      </div>
+      <div class="r-options">${optsHTML}</div>
+      ${explanationHTML}
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+document.getElementById('retakeBtn').onclick = () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  answers = {};
+  submitted = false;
+};
+</script>
+</body>
+</html>
